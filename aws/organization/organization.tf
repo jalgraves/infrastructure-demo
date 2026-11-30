@@ -14,6 +14,8 @@ resource "aws_organizations_organization" "this" {
     "sso.amazonaws.com",
     "guardduty.amazonaws.com",
     "servicecatalog.amazonaws.com",
+    "securityhub.amazonaws.com",
+    "servicequotas.amazonaws.com",
   ]
 
   enabled_policy_types = [
@@ -28,133 +30,20 @@ resource "aws_organizations_organization" "this" {
   }
 }
 
+resource "aws_servicequotas_service_quota" "accounts" {
+  # Increase the maximum number of accounts allowed in the organization.
+  quota_code   = "L-E619E033"
+  service_code = "organizations"
+  value        = 100
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
 resource "aws_organizations_organizational_unit" "this" {
   for_each = {
-    for ou_name, ou in local.organizational_units : ou_name => ou
+    for ou_name, ou in local.organizational_units.ous : ou_name => ou
   }
   name      = each.key
   parent_id = aws_organizations_organization.this.roots[0].id
-}
-
-resource "aws_organizations_policy" "region_deny" {
-  for_each = {
-    for account_name, account in local.accounts : account_name => account
-  }
-  name        = "${each.key}-deny-unapproved-regions"
-  description = "Deny requests outside the approved AWS Regions."
-  type        = "SERVICE_CONTROL_POLICY"
-
-  content = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "DenyRequestsOutsideApprovedRegions"
-        Effect = "Deny"
-        NotAction = [
-          "a4b:*",
-          "access-analyzer:*",
-          "account:*",
-          "acm:*",
-          "activate:*",
-          "artifact:*",
-          "aws-marketplace-management:*",
-          "aws-marketplace:*",
-          "aws-portal:*",
-          "billing:*",
-          "billingconductor:*",
-          "budgets:*",
-          "ce:*",
-          "chatbot:*",
-          "chime:*",
-          "cloudfront:*",
-          "cloudtrail:LookupEvents",
-          "compute-optimizer:*",
-          "config:*",
-          "consoleapp:*",
-          "consolidatedbilling:*",
-          "cur:*",
-          "datapipeline:GetAccountLimits",
-          "devicefarm:*",
-          "directconnect:*",
-          "ec2:DescribeRegions",
-          "ec2:DescribeTransitGateways",
-          "ec2:DescribeVpnGateways",
-          "ecr-public:*",
-          "fms:*",
-          "freetier:*",
-          "globalaccelerator:*",
-          "health:*",
-          "iam:*",
-          "importexport:*",
-          "invoicing:*",
-          "iq:*",
-          "kms:*",
-          "license-manager:ListReceivedLicenses",
-          "lightsail:Get*",
-          "mobileanalytics:*",
-          "networkmanager:*",
-          "notifications-contacts:*",
-          "notifications:*",
-          "organizations:*",
-          "payments:*",
-          "pricing:*",
-          "quicksight:DescribeAccountSubscription",
-          "resource-explorer-2:*",
-          "route53-recovery-cluster:*",
-          "route53-recovery-control-config:*",
-          "route53-recovery-readiness:*",
-          "route53:*",
-          "route53domains:*",
-          "s3:CreateMultiRegionAccessPoint",
-          "s3:DeleteMultiRegionAccessPoint",
-          "s3:DescribeMultiRegionAccessPointOperation",
-          "s3:GetAccountPublicAccessBlock",
-          "s3:GetBucketLocation",
-          "s3:GetBucketPolicyStatus",
-          "s3:GetBucketPublicAccessBlock",
-          "s3:GetMultiRegionAccessPoint",
-          "s3:GetMultiRegionAccessPointPolicy",
-          "s3:GetMultiRegionAccessPointPolicyStatus",
-          "s3:GetStorageLensConfiguration",
-          "s3:GetStorageLensDashboard",
-          "s3:ListAllMyBuckets",
-          "s3:ListMultiRegionAccessPoints",
-          "s3:ListStorageLensConfigurations",
-          "s3:PutAccountPublicAccessBlock",
-          "s3:PutMultiRegionAccessPointPolicy",
-          "savingsplans:*",
-          "shield:*",
-          "sso:*",
-          "sts:*",
-          "support:*",
-          "supportapp:*",
-          "supportplans:*",
-          "sustainability:*",
-          "tag:GetResources",
-          "tax:*",
-          "trustedadvisor:*",
-          "vendor-insights:ListEntitledSecurityProfiles",
-          "waf-regional:*",
-          "waf:*",
-          "wafv2:*"
-        ]
-
-        Resource = "*"
-
-        Condition = {
-          StringNotEquals = {
-            "aws:RequestedRegion" = each.value.allowed_regions
-          }
-        }
-      }
-    ]
-  })
-}
-
-resource "aws_organizations_policy_attachment" "region_deny" {
-  for_each = {
-    for account_name, account in local.accounts : account_name => account
-  }
-  policy_id = aws_organizations_policy.region_deny[each.key].id
-  target_id = aws_organizations_account.this[each.key].id
 }

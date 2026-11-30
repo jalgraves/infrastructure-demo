@@ -9,15 +9,15 @@ module "aurora" {
     for db_name, db in local.configs.databases : db_name => db
   }
 
-  cluster_identifier     = "app-prod"
-  engine                 = "aurora-postgresql"
-  engine_version         = "<supported-version>"
-  database_name          = "app"
-  master_username        = "app_admin"
-  instance_class         = "db.r7g.large"
-  instance_count         = 2
-  subnet_ids             = ["subnet-0123456789abcdef0", "subnet-0abcdef0123456789"]
-  vpc_security_group_ids = ["sg-0123456789abcdef0"]
+  cluster_identifier     = each.value.cluster_identifier
+  engine                 = each.value.engine
+  engine_version         = each.value.engine_version
+  database_name          = each.value.database_name
+  master_username        = each.value.master_username
+  instance_class         = each.value.instance_class
+  instance_count         = each.value.instance_count
+  subnet_ids             = each.value.subnet_ids
+  vpc_security_group_ids = each.value.vpc_security_group_ids
 
   tags = {
     Environment = "production"
