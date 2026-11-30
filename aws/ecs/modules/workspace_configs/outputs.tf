@@ -4,7 +4,6 @@
 
 locals {
   account_id   = data.aws_caller_identity.current.account_id
-  bucket_name  = var.remote_state_bucket != null ? var.remote_state_bucket : "${local.account_name}-remote-state"
   account_role = split("-", var.workspace)[0]
   region_code  = split("-", var.workspace)[1]
   regions = {

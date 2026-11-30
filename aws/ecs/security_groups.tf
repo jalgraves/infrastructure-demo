@@ -4,47 +4,22 @@
 
 resource "aws_security_group" "endpoints" {
   name   = "${local.configs.environment}-vpc-endpoints"
-  vpc_id = aws_vpc.this.id
+  vpc_id = data.terraform_remote_state.network.outputs.vpcs[local.configs.account_name].id
 
   ingress {
     protocol    = "tcp"
     from_port   = 443
     to_port     = 443
-    cidr_blocks = [local.vpc_cidr]
+    cidr_blocks = [data.terraform_remote_state.network.outputs.vpcs[local.configs.account_name].cidr_block]
   }
 
   # Allow ALB to reach ECS tasks on application ports
   ingress {
     protocol        = "tcp"
     from_port       = 3000
-    to_port         = 9000
+    to_port         = 3000
     security_groups = [aws_security_group.alb.id]
     description     = "Allow ALB to reach ECS tasks"
-  }
-
-  # Allow ECS tasks to communicate with each other (e.g., menu-api to psql)
-  ingress {
-    protocol    = "tcp"
-    from_port   = 5432
-    to_port     = 5432
-    self        = true
-    description = "Allow PostgreSQL connections between ECS tasks"
-  }
-
-  ingress {
-    protocol    = "tcp"
-    from_port   = 5004
-    to_port     = 5004
-    self        = true
-    description = "Allow Menu API connections between ECS tasks"
-  }
-
-  ingress {
-    protocol    = "tcp"
-    from_port   = 5012
-    to_port     = 5012
-    self        = true
-    description = "Allow Contact API connections between ECS tasks"
   }
 
   egress {
@@ -67,8 +42,8 @@ locals {
 }
 
 resource "aws_security_group" "alb" {
-  name   = "${local.configs.environment}-alb"
-  vpc_id = aws_vpc.this.id
+  name   = "${local.configs.account_name}-alb"
+  vpc_id = data.terraform_remote_state.network.outputs.vpcs[local.configs.account_name].id
 
   ingress {
     protocol    = "tcp"

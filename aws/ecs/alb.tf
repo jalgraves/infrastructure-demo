@@ -16,7 +16,7 @@ data "aws_acm_certificate" "this" {
 resource "aws_lb" "public" {
   name               = "${local.configs.environment}-alb"
   load_balancer_type = "application"
-  subnets            = aws_subnet.public[*].id
+  subnets            = data.terraform_remote_state.network.outputs.vpcs[local.configs.account_name].subnets
   security_groups    = [aws_security_group.alb.id]
 }
 

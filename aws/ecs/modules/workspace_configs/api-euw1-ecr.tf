@@ -4,6 +4,8 @@
 
 locals {
   api-euw1-ecr = {
+    account_name = local.account_name
+    region       = "eu-west-1"
     clusters = {
       services = {
         api-euw1 = {
@@ -14,16 +16,7 @@ locals {
           certificate_domain = "${local.account_name}.aws.jalgraves.com"
           desired_count      = 1
           capacity_provider  = "FARGATE_SPOT"
-          secrets = [
-            {
-              name      = "API_PASSWORD"
-              valueFrom = "${data.aws_secretsmanager_secret_version.beantownpub.arn}:API_PASSWORD::"
-            },
-            {
-              name      = "API_USERNAME"
-              valueFrom = "${data.aws_secretsmanager_secret_version.beantownpub.arn}:API_USERNAME::"
-            },
-          ]
+          secrets            = []
         }
       }
     }

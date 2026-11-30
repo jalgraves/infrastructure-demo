@@ -10,6 +10,7 @@ module "configs" {
 }
 
 locals {
-  account_id = data.aws_caller_identity.current.account_id
-  configs    = module.configs.values
+  account_id  = data.aws_caller_identity.current.account_id
+  bucket_name = var.remote_state_bucket != null ? var.remote_state_bucket : "${local.configs.account_name}-remote-state"
+  configs     = module.configs.values
 }
