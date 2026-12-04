@@ -3,6 +3,8 @@
 # +-+-+-+-+ +-+-+-+-+-+-+-+-+-+ +-+-+-+-+
 
 resource "aws_internet_gateway" "this" {
+  # There is no hourly fee or per-GB data processing fee for creating, attaching, or routing through it.
+  # However, standard data transfer charges apply to traffic routed through it
   count  = var.internet_gateway_enabled ? 1 : 0
   vpc_id = aws_vpc.this.id
 

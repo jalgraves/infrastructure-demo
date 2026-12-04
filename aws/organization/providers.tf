@@ -2,6 +2,8 @@
 # |*|*|*|*| |J|A|L|G|R|A|V|E|S| |*|*|*|*|
 # +-+-+-+-+ +-+-+-+-+-+-+-+-+-+ +-+-+-+-+
 
+data "aws_caller_identity" "this" {}
+
 terraform {
   required_providers {
     aws = {
@@ -16,8 +18,10 @@ provider "aws" {
   region = "us-east-1"
   default_tags {
     tags = {
-      Provisioner        = "terraform"
-      TerraformWorkspace = terraform.workspace
+      "environment"        = "admin"
+      "provisioner"        = "terraform"
+      "regionCode"         = "use1"
+      "terraformWorkspace" = terraform.workspace
     }
   }
 }

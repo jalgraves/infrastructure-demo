@@ -5,23 +5,59 @@
 # Configuration for resources that will be managed within the AWS organization
 
 locals {
+  aws_service_access_principals = [
+    "account-access.amazonaws.com",
+    "account.amazonaws.com",
+    "compute-optimizer.amazonaws.com",
+    "cloudtrail.amazonaws.com",
+    "config.amazonaws.com",
+    "cost-optimization-hub.bcm.amazonaws.com",
+    "fms.amazonaws.com",
+    "guardduty.amazonaws.com",
+    "iam.amazonaws.com",
+    "network-security-manager.amazonaws.com",
+    "notifications.amazonaws.com",
+    "securityhub.amazonaws.com",
+    "servicecatalog.amazonaws.com",
+    "servicequotas.amazonaws.com",
+    "sso.amazonaws.com",
+    "wellarchitected.amazonaws.com",
+    "macie.amazonaws.com"
+  ]
+  cost_allocation_tags = {
+    "aws:createdBy" = {
+      status = "Active"
+    }
+    "accountTag/terraformWorkspace" = {
+      status = "Active"
+    }
+    "accountTag/environment" = {
+      status = "Active"
+    }
+    "accountTag/regionCode" = {
+      status = "Active"
+    }
+    "accountTag/provisioner" = {
+      status = "Active"
+    }
+  }
   organizational_units = {
     # Groups of AWS accounts, used for applying the same controls to multiple accounts
     # Each key represents a single organizational unit
     # The value is an empty object, as the organizational unit itself does not have additional configuration in this context
     ous = {
-      api = {
-        policies = [
-          "s3-bucket-deny"
-        ]
-      }
       audit = {
         policies = []
       }
-      data = {
-        policies = [
-          "s3-bucket-deny"
-        ]
+      security = {
+        policies = []
+      }
+      infrastructure = {
+        policies = []
+      }
+      pending = {
+        # Accounts that are in a pending state
+        policies = []
       }
     }
   }
@@ -83,9 +119,9 @@ locals {
     # Each key represents a single AWS account within the organization
     log = {
       # Audit account for logging purposes
-      enabled             = false
-      email               = var.log_email
-      organizational_unit = "audit"
+      enabled                  = true
+      organizational_unit      = "audit"
+      delegated_admin_services = []
       policies = {
         region-deny = {
           values = {
@@ -96,9 +132,20 @@ locals {
     }
     security = {
       # Security account for Security Hub and other security services
-      enabled             = false
-      email               = var.security_email
-      organizational_unit = "root"
+      enabled                  = true
+      organizational_unit      = "root"
+      delegated_admin_services = ["securityhub.amazonaws.com", "config.amazonaws.com", "network-security-manager.amazonaws.com"]
+      policies = {
+        # region-deny = {
+        #   values = {
+        #     allowed_regions = ["us-east-1"]
+        #   }
+        # }
+      }
+    }
+    development = {
+      organizational_unit      = "infrastructure"
+      delegated_admin_services = []
       policies = {
         region-deny = {
           values = {
@@ -107,47 +154,21 @@ locals {
         }
       }
     }
-    api-euw1 = {
-      email               = var.api_euw1_email
-      organizational_unit = "api"
-      policies = {
-        region-deny = {
-          values = {
-            allowed_regions = ["eu-west-1"]
-          }
-        }
-      }
-    }
-    api-use1 = {
-      email               = var.api_use1_email
-      organizational_unit = "api"
+    production = {
+      organizational_unit      = "infrastructure"
+      delegated_admin_services = []
       policies = {
         region-deny = {
           values = {
             allowed_regions = ["us-east-1"]
-          }
-        }
-      }
-    }
-    data-ape1 = {
-      email               = var.data_ape1_email
-      organizational_unit = "data"
-      policies = {
-        region-deny = {
-          values = {
-            allowed_regions = ["ap-east-1"]
-          }
-        }
-        kms-region-decrypt-deny = {
-          values = {
-            allowed_regions = ["eu-west-1"]
           }
         }
       }
     }
     data-cac1 = {
-      email               = var.data_cac1_email
-      organizational_unit = "data"
+      email                    = var.data_cac1_email
+      delegated_admin_services = []
+      organizational_unit      = "pending"
       policies = {
         region-deny = {
           values = {
@@ -162,8 +183,9 @@ locals {
       }
     }
     data-euc1 = {
-      email               = var.data_euc1_email
-      organizational_unit = "data"
+      email                    = var.data_euc1_email
+      organizational_unit      = "pending"
+      delegated_admin_services = []
       policies = {
         region-deny = {
           values = {
@@ -177,22 +199,5 @@ locals {
         }
       }
     }
-    data-use2 = {
-      email               = var.data_use2_email
-      organizational_unit = "data"
-      policies = {
-        region-deny = {
-          values = {
-            allowed_regions = ["us-east-2"]
-          }
-        }
-        kms-region-decrypt-deny = {
-          values = {
-            allowed_regions = ["eu-west-1"]
-          }
-        }
-      }
-    }
   }
-
 }

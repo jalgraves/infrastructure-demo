@@ -13,3 +13,11 @@ output "accounts" {
 output "organization_roots" {
   value = aws_organizations_organization.this.roots
 }
+
+output "config" {
+  value = aws_config_configuration_aggregator.organization
+}
+
+output "costoptimizationhub_enrollment_status" {
+  value = aws_costoptimizationhub_enrollment_status.this
+}

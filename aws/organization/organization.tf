@@ -3,20 +3,8 @@
 # +-+-+-+-+ +-+-+-+-+-+-+-+-+-+ +-+-+-+-+
 
 resource "aws_organizations_organization" "this" {
-  feature_set = "ALL"
-  aws_service_access_principals = [
-    "account-access.amazonaws.com",
-    "account.amazonaws.com",
-    "compute-optimizer.amazonaws.com",
-    "cost-optimization-hub.bcm.amazonaws.com",
-    "iam.amazonaws.com",
-    "notifications.amazonaws.com",
-    "sso.amazonaws.com",
-    "guardduty.amazonaws.com",
-    "servicecatalog.amazonaws.com",
-    "securityhub.amazonaws.com",
-    "servicequotas.amazonaws.com",
-  ]
+  feature_set                   = "ALL"
+  aws_service_access_principals = local.aws_service_access_principals
 
   enabled_policy_types = [
     "RESOURCE_CONTROL_POLICY",
@@ -46,4 +34,17 @@ resource "aws_organizations_organizational_unit" "this" {
   }
   name      = each.key
   parent_id = aws_organizations_organization.this.roots[0].id
+}
+
+resource "aws_costoptimizationhub_enrollment_status" "this" {
+  depends_on              = [aws_organizations_organization.this]
+  include_member_accounts = true
+}
+
+resource "aws_ce_cost_allocation_tag" "this" {
+  for_each = {
+    for tag_key, tag in local.cost_allocation_tags : tag_key => tag
+  }
+  tag_key = each.key
+  status  = each.value.status
 }

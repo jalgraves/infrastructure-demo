@@ -12,12 +12,8 @@ variable "workspace" {
 
 locals {
   workspaces = {
-    api-euw1-vpc  = local.api-euw1-vpc
-    api-use1-vpc  = local.api-use1-vpc
-    data-ape1-vpc = local.data-ape1-vpc
-    data-cac1-vpc = local.data-cac1-vpc
-    data-euc1-vpc = local.data-euc1-vpc
-    data-use2-vpc = local.data-use2-vpc
+    development-use1-vpc = local.development-use1-vpc
+    production-use1-vpc  = local.production-use1-vpc
   }
 }
 
