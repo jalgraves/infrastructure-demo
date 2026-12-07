@@ -15,6 +15,7 @@ refresh_only ?= false
 ## Run terraform init on aws directory
 aws/init/%:
 	cd aws/$(@F) && \
+		aws sso login --sso-session $(aws_profile) && \
 		export AWS_DEFAULT_PROFILE=$(aws_profile) && \
 		export TF_WORKSPACE=$(aws_workspace) && \
 		terraform init -backend-config="workspaces/$(aws_workspace).hcl" -reconfigure -upgrade=$(upgrade)

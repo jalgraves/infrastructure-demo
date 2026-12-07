@@ -17,6 +17,18 @@ locals {
             default_values = {}
             tags           = {}
           }
+          github = {
+            description    = "GitHub secrets. Created via Terraform workspace ${terraform.workspace}"
+            enabled        = true
+            default_values = {}
+            tags           = {}
+          }
+          okta = {
+            description    = "Okta secrets. Created via Terraform workspace ${terraform.workspace}"
+            enabled        = true
+            default_values = {}
+            tags           = {}
+          }
         }
       }
     }

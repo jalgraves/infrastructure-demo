@@ -5,6 +5,10 @@
 # Configuration for resources that will be managed within the AWS organization
 
 locals {
+  account_name        = "management"
+  region              = "us-east-1"
+  region_code         = "use1"
+  remote_state_bucket = "management-terraform-remote-state-drjq1fqo"
   aws_service_access_principals = [
     "account-access.amazonaws.com",
     "account.amazonaws.com",
@@ -22,7 +26,10 @@ locals {
     "servicequotas.amazonaws.com",
     "sso.amazonaws.com",
     "wellarchitected.amazonaws.com",
-    "macie.amazonaws.com"
+    "macie.amazonaws.com",
+    "inspector2.amazonaws.com",
+    "malware-protection.guardduty.amazonaws.com"
+
   ]
   cost_allocation_tags = {
     "aws:createdBy" = {
@@ -41,6 +48,7 @@ locals {
       status = "Active"
     }
   }
+  okta_enabled = false
   organizational_units = {
     # Groups of AWS accounts, used for applying the same controls to multiple accounts
     # Each key represents a single organizational unit
@@ -130,18 +138,18 @@ locals {
         }
       }
     }
+    identity-delegated-admin = {
+      enabled                  = true
+      organizational_unit      = "security"
+      delegated_admin_services = []
+      policies                 = {}
+    }
     security = {
       # Security account for Security Hub and other security services
       enabled                  = true
       organizational_unit      = "root"
       delegated_admin_services = ["securityhub.amazonaws.com", "config.amazonaws.com", "network-security-manager.amazonaws.com"]
-      policies = {
-        # region-deny = {
-        #   values = {
-        #     allowed_regions = ["us-east-1"]
-        #   }
-        # }
-      }
+      policies                 = {}
     }
     development = {
       organizational_unit      = "infrastructure"
@@ -166,7 +174,6 @@ locals {
       }
     }
     data-cac1 = {
-      email                    = var.data_cac1_email
       delegated_admin_services = []
       organizational_unit      = "pending"
       policies = {
@@ -183,7 +190,6 @@ locals {
       }
     }
     data-euc1 = {
-      email                    = var.data_euc1_email
       organizational_unit      = "pending"
       delegated_admin_services = []
       policies = {
