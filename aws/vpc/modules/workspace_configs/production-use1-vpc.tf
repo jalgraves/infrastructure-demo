@@ -145,5 +145,8 @@ locals {
       }
     }
     vpns = {}
+    vpc_lattice = {
+      service_networks = {}
+    }
   }
 }

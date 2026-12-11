@@ -9,4 +9,5 @@ module "configs" {
 
 locals {
   configs = module.configs.values
+  groups  = module.configs.groups
 }

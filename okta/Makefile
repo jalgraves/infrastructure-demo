@@ -14,7 +14,6 @@ okta_workspace ?= $(aws_sso_session)-$(region_code)-okta
 ## Run terraform init on okta workspace
 okta/init:
 	cd okta/ && \
-		aws sso login --sso-session $(aws_sso_session) && \
 		export AWS_DEFAULT_PROFILE=$(aws_sso_session) && \
 		export TF_WORKSPACE=$(okta_workspace) && \
 		terraform init -backend-config="workspaces/$(okta_workspace).hcl" -reconfigure -upgrade=$(upgrade)

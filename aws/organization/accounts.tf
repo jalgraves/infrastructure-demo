@@ -12,7 +12,7 @@ resource "aws_organizations_account" "this" {
     if try(account.enabled, true)
   }
   name              = each.key
-  email             = try(jsondecode(data.aws_secretsmanager_secret_version.account_emails.secret_string)[each.key], each.value.email)
+  email             = jsondecode(data.aws_secretsmanager_secret_version.account_emails.secret_string)[each.key]
   close_on_deletion = true
   parent_id         = each.value.organizational_unit == "root" ? aws_organizations_organization.this.roots[0].id : aws_organizations_organizational_unit.this[each.value.organizational_unit].id
 }

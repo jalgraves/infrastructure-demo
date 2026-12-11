@@ -38,7 +38,9 @@ aws/apply/%:
 ## Run terraform apply on specific resource in an aws directory
 aws/apply/target: aws/workspace
 	cd aws/$(directory) && \
-		aws-vault exec beanbot -- terraform apply -var-file="${HOME}/tfvars/$(aws_account)/$(directory).tfvars" -target=$(target)
+		export AWS_DEFAULT_PROFILE=$(aws_profile) && \
+		export TF_WORKSPACE=$(aws_workspace) && \
+		terraform apply -var-file="${HOME}/tfvars/$(aws_account)/$(directory).tfvars" -target=$(target)
 
 ## Run terraform destroy on aws directory
 aws/destroy/%:

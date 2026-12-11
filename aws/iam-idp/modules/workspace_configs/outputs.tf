@@ -12,11 +12,15 @@ variable "workspace" {
 
 locals {
   workspaces = {
-    identity-delegated-admin-iam-idp = local.management-iam-idp
+    identity-delegated-admin-iam-idp = local.identity-delegated-admin-iam-idp
   }
 }
 
 output "values" {
   description = "These are the inputs that will be used to create the resources in the root `vpc/` directory."
   value       = local.workspaces[var.workspace]
+}
+
+output "groups" {
+  value = local.default_groups
 }

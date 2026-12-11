@@ -12,7 +12,8 @@ variable "workspace" {
 
 locals {
   workspaces = {
-    management-secrets-manager = local.management-secrets-manager
+    identity-delegated-admin-secrets-manager = local.identity-delegated-admin-secrets-manager
+    management-secrets-manager               = local.management-secrets-manager
   }
 }
 

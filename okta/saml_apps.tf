@@ -39,3 +39,29 @@ resource "okta_app_saml" "this" {
 #   name                   = each.value.name
 #   saml_metadata_document = okta_app_saml.this[each.value.app_name].metadata
 # }
+
+resource "okta_app_group_assignments" "saml" {
+  for_each = {
+    for app_name, app in local.configs.saml_apps : app_name => app
+    if length(app.groups) > 0
+  }
+  app_id = okta_app_saml.this[each.key].id
+
+  dynamic "group" {
+    for_each = each.value.groups
+    content {
+      id       = okta_group.this[group.key].id
+      priority = group.value.priority
+      profile  = jsonencode(try(group.value.profile, {}))
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [
+      group[0].priority,
+      group[1].priority,
+      group[2].priority,
+      group[3].priority
+    ]
+  }
+}

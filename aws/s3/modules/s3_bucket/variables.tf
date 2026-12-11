@@ -2,21 +2,37 @@
 # |*|*|*|*| |J|A|L|G|R|A|V|E|S| |*|*|*|*|
 # +-+-+-+-+ +-+-+-+-+-+-+-+-+-+ +-+-+-+-+
 
+variable "abac" {
+  type = object({
+    enabled = bool
+    status  = string
+  })
+  default = {
+    enabled = true
+    status  = "Enabled"
+  }
+  description = <<EOF
+    Attribute-based access control (ABAC) is an authorization strategy that defines permissions based on attributes.
+    ABAC is a flexible, scalable approach to access control that can help you manage permissions in dynamic environments.
+    https://docs.aws.amazon.com/IAM/latest/UserGuide/access_iam-attributes.html
+  EOF
+}
+
 variable "bucket_name" {
   description = "The name of the S3 bucket."
   type        = string
 }
 
-variable "bucket_acl" {
+variable "bucket_prefix" {
+  description = "The prefix to use for the S3 bucket name."
   type        = string
-  default     = "private"
-  description = "The canned ACL to apply. Defaults to 'private'"
+  default     = null
 }
 
-variable "bucket_key_enabled" {
-  type        = bool
-  default     = true
-  description = "Whether or not to use Amazon S3 Bucket Keys for SSE-KMS. Defaults to true"
+variable "bucket_namespace" {
+  description = "The namespace to use for the S3 bucket name."
+  type        = string
+  default     = "global"
 }
 
 variable "bucket_analytics" {
@@ -25,9 +41,16 @@ variable "bucket_analytics" {
   description = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/analytics-storage-class.html"
 }
 
-variable "bucket_name" {
-  type        = string
-  description = "The name of the S3 bucket. Must be globally unique"
+variable "cors_rules" {
+  type        = list(any)
+  description = "Rules in an S3 CORS configuration to tell S3 to allow cross-origin requests"
+  default     = []
+}
+
+variable "object_lock_enabled" {
+  type        = bool
+  default     = false
+  description = "Whether or not to enable object lock for the bucket. Defaults to false. This argument is not supported in all regions or partitions"
 }
 
 variable "bucket_policy" {
@@ -35,14 +58,25 @@ variable "bucket_policy" {
   description = "A valid bucket policy JSON document"
 }
 
-variable "encryption" {
+variable "kms_key_arn" {
+  type        = string
+  description = "The ARN of the KMS key to use for server-side encryption of the S3 bucket."
+  default     = null
+  nullable    = true
+}
+
+variable "logging" {
   type = object({
-    enabled = bool
+    enabled       = bool
+    bucket_name   = string
+    target_prefix = string
   })
   default = {
-    enabled = true
+    enabled       = false
+    bucket_name   = null
+    target_prefix = null
   }
-  description = "Configuration block for encryption"
+  description = "Configuration block for logging"
 }
 
 variable "force_destroy" {
@@ -76,9 +110,15 @@ variable "transfer_acceleration_status" {
   default = "Suspended"
 }
 
-variable "versioning_status" {
-  type        = string
-  default     = "Enabled"
+variable "versioning" {
+  type = object({
+    enabled = bool
+    status  = string
+  })
+  default = {
+    enabled = true
+    status  = "Enabled"
+  }
   description = <<EOF
     Versioning is a means of keeping multiple variants of an object in the same bucket.
     You can use versioning to preserve, retrieve, and restore every version of every
@@ -105,4 +145,16 @@ variable "lifecycle_rules" {
     status                            = "Enabled"
     transitions                       = []
   }]
+}
+
+variable "policy" {
+  type        = any
+  default     = {}
+  description = "The policy to attach to the S3 bucket."
+}
+
+variable "tags" {
+  type        = map(string)
+  default     = {}
+  description = "A map of tags to assign to the bucket."
 }

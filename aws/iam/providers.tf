@@ -17,8 +17,9 @@ provider "aws" {
   region = local.configs.region
   default_tags {
     tags = {
-      Provisioner        = "terraform"
-      TerraformWorkspace = terraform.workspace
+      environment        = local.configs.environment
+      provisioner        = "terraform"
+      terraformWorkspace = terraform.workspace
     }
   }
 }

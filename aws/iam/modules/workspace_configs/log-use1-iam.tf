@@ -3,5 +3,12 @@
 # +-+-+-+-+ +-+-+-+-+-+-+-+-+-+ +-+-+-+-+
 
 locals {
-  log-use1-iam = {}
+  log-use1-iam = {
+    account_name    = "log"
+    environment     = "admin"
+    region          = "us-east-1"
+    region_code     = "use1"
+    automated_users = {}
+    roles           = {}
+  }
 }

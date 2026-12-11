@@ -8,24 +8,33 @@ locals {
     environment  = "admin"
     region       = "us-east-1"
     region_code  = "use1"
-    groups = {
-      devops = {
-        accounts = {
-          development = { policies = [] }
-          production  = { policies = [] }
-          security    = { policies = [] }
-          log         = { policies = [] }
+    accounts = {
+      development = {
+        groups = {
+          devops    = local.default_groups["devops"]
+          engineers = local.default_groups["engineers"]
         }
-        default_permissions_set = "AdministratorAccess"
       }
-      engineers = {
-        accounts = {
-          development = { policies = [] }
-          production  = { policies = [] }
-          security    = { policies = [] }
-          log         = { policies = [] }
+      production = {
+        groups = {
+          devops    = local.default_groups["devops"]
+          engineers = local.default_groups["engineers"]
         }
-        default_permissions_set = "ReadOnlyAccess"
+      }
+      identity-delegated-admin = {
+        groups = {
+          devops = local.default_groups["devops"]
+        }
+      }
+      log = {
+        groups = {
+          devops = local.default_groups["devops"]
+        }
+      }
+      security = {
+        groups = {
+          devops = local.default_groups["devops"]
+        }
       }
     }
   }
